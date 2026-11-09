@@ -105,6 +105,22 @@ export declare interface Attachment {
     objectId: string
 }
 
+export declare interface AttachmentTransformConfig {
+    width?: number
+    height?: number
+    crop?: {
+        x: number
+        y: number
+        width: number
+        height: number
+    }
+    scale?: {
+        x: number
+        y: number
+    }
+    rotate?: number
+}
+
 export declare interface TraversalResult {
     node: string
     config: Object
@@ -365,6 +381,7 @@ export declare interface Node extends TypedID {
     // downloadAttachment(attachmentId: string, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
     // listAttachments(callback?: ResultCb<Rows<Attachment>>): Promise<Rows<Attachment>>
     // deleteAttachment(attachmentId?: string, callback?: ResultCb<void>): Promise<void>
+    // transformAttachment(attachmentId: string, targetAttachmentId: string, targetMimeType: string, overwrite?: boolean, config?: AttachmentTransformConfig, callback?: ResultCb<Object>): Promise<Object>
     // listVersions(options?: NodeVersionOptions, pagination?: Pagination, callback?: ResultCb<Rows<Node>>): Promise<Rows<Node>>
     // readVersion(changesetId: string, options?: NodeVersionOptions, callback?: ResultCb<Node>): Promise<Node>
     // restoreVersion(changesetId: string, callback?: ResultCb<Node>): Promise<Node>
@@ -502,6 +519,7 @@ export declare interface NodeSession extends Session {
     downloadAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
     listAttachments(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<Rows<Attachment>>): Promise<Rows<Attachment>>
     deleteAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId?: string, callback?: ResultCb<void>): Promise<void>
+    transformAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, targetAttachmentId: string, targetMimeType: string, overwrite?: boolean, config?: AttachmentTransformConfig, callback?: ResultCb<Object>): Promise<Object>
     listVersions<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, options?: NodeVersionOptions, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
     readVersion<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, changesetId: string, options?: NodeVersionOptions, callback?: ResultCb<T & Node>): Promise<T & Node>
     restoreVersion<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, changesetId: string, callback?: ResultCb<T & Node>): Promise<T & Node>

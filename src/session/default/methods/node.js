@@ -748,6 +748,62 @@ module.exports = function(Session)
             return this.del("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/attachments/" + attachmentId, {}, callback);
         }
 
+        /**
+         * Transforms an attachment, storing the result as another attachment on the same node.
+         *
+         * The transformation config can look something like this:
+         *
+         *  {
+         *      "width": <int>,
+         *      "height": <int>,
+         *      "crop": {
+         *          "x": <int>,
+         *          "y": <int>,
+         *          "width": <int>,
+         *          "height": <int>
+         *      },
+         *      "scale": {
+         *          "x": <float>,
+         *          "y": <float>
+         *      },
+         *      "rotate": <float>
+         *  }
+         *
+         * @param repository
+         * @param branch
+         * @param node
+         * @param attachmentId the ID of the source attachment
+         * @param targetAttachmentId the attachment ID into which the transformed result should be stored
+         * @param targetMimeType the mimetype for the generated target attachment
+         * @param overwrite whether to overwrite the target attachment
+         * @param config the transformation config
+         */
+        transformAttachment(repository, branch, node, attachmentId, targetAttachmentId, targetMimeType, overwrite, config) {
+            var repositoryId = this.acquireId(repository);
+            var branchId = this.acquireId(branch);
+            var nodeId = this.acquireId(node);
+            var callback = this.extractOptionalCallback(arguments);
+
+            if (!attachmentId) {
+                attachmentId = "default";
+            }
+
+            // the callback may have landed in an omitted optional argument
+            if (typeof(overwrite) === "function") {
+                overwrite = false;
+            }
+            if (typeof(config) === "function") {
+                config = null;
+            }
+
+            var qs = {};
+            qs.attachmentId = targetAttachmentId;
+            qs.mimetype = targetMimeType;
+            qs.overwrite = overwrite ? true : false;
+
+            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/attachments/" + attachmentId + "/transform", qs, config || {}, callback);
+        }
+
         listVersions(repository, branch, node, options, pagination, callback) {
             var repositoryId = this.acquireId(repository);
             var branchId = this.acquireId(branch);

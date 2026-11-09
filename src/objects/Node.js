@@ -24,6 +24,7 @@ const NODE_FNS = [
     "downloadAttachment",
     "listAttachments",
     "deleteAttachment",
+    "transformAttachment",
     "listVersions",
     "readVersion",
     "restoreVersion",
