@@ -1,0 +1,11 @@
+{
+    "$schema": "https://typedoc.org/schema.json",
+    "name": "Cloud CMS JavaScript Driver",
+    "entryPoints": ["./@types/index.d.ts"],
+    "tsconfig": "./tsconfig.typedoc.json",
+    "readme": "none",
+    "out": "./docs",
+    "includeVersion": true,
+    "excludeExternals": true,
+    "sort": ["source-order"]
+}

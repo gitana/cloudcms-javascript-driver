@@ -32,8 +32,8 @@ export declare function storage(storageClass: ObjectConstructor): void
  * Every session method can be used with `await`, promises or callbacks. A callback is always the last argument,
  * and any optional arguments before it can be left off.
  *
- * @param connectConfig optional; your API keys and the server's `baseURL`
- * @param callback optional; called with (err, session) instead of using the returned promise
+ * @param connectConfig your API keys and the server's `baseURL`
+ * @param callback called with (err, session) instead of using the returned promise
  *
  * @example
  * const session = await CloudCMS.connect();
@@ -122,7 +122,8 @@ export declare interface RepositoryObject extends PlatformObject {
     repositoryId: string
 }
 
-export default interface Changeset extends RepositoryObject {
+/** A set of changes committed to a branch. */
+export declare interface Changeset extends RepositoryObject {
     revision: string
     branch: string
     active: boolean
@@ -130,6 +131,8 @@ export default interface Changeset extends RepositoryObject {
     summary?: string
     tags?: string[]
 }
+
+export default Changeset
 
 export declare interface GraphQLResult {
     data?: Object
@@ -483,7 +486,7 @@ export declare interface Session {
      * Waits for the given number of milliseconds.
      *
      * @param ms how long to wait, in milliseconds
-     * @param callback optional; called with no arguments once the time has passed
+     * @param callback called with no arguments once the time has passed
      */
     sleep(ms: Number, callback?: ResultCb<void>): Promise<void>
     /**
@@ -502,13 +505,13 @@ export declare interface Session {
     /**
      * Uses the refresh token to get a new access token for this session.
      *
-     * @param callback optional; called with an error, if any
+     * @param callback called with an error, if any
      */
     refresh(callback?: (err: Error) => void): Promise<void>
     /**
      * Disconnects the session, discarding its credentials.
      *
-     * @param callback optional; called with an error, if any
+     * @param callback called with an error, if any
      */
     disconnect(callback?: (err: Error) => void): Promise<void>
     /**
@@ -532,7 +535,7 @@ export declare interface ApplicationSession extends Session {
      * Reads an application. Resolves with `null` if it doesn't exist.
      *
      * @param application the application, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readApplication(application: (TypedID | string), callback?: ResultCb<Application>): Promise<Application>
 }
@@ -544,14 +547,14 @@ export declare interface RepositorySession extends Session {
      * References identify things in calls such as `importArchive()`.
      *
      * @param repository the repository, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     buildRepositoryReference(repository: TypedID|string, callback?: ResultCb<string>): Promise<string>
     /**
      * Creates a repository.
      *
-     * @param obj optional; properties for the new repository
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param obj properties for the new repository
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the new repository
      */
     createRepository(obj?: Object, callback?: ResultCb<Repository>): Promise<Repository>
@@ -559,15 +562,15 @@ export declare interface RepositorySession extends Session {
      * Queries for repositories.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryRepositories(query?: Object, pagination?: Pagination, callback?: ResultCb<Rows<Repository>>): Promise<Rows<Repository>>
     /**
      * Reads a repository. Resolves with `null` if it doesn't exist.
      *
      * @param repository the repository, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readRepository(repository: TypedID|string, callback?: ResultCb<Repository>): Promise<Repository>
     /**
@@ -575,7 +578,7 @@ export declare interface RepositorySession extends Session {
      *
      * @param repository the repository, or its ID
      * @param obj the repository's new properties
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateRepository(repository: TypedID|string, obj: Object, callback?: ResultCb<Repository>): Promise<Repository>
 }
@@ -587,7 +590,7 @@ export declare interface BranchSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     buildBranchReference(repository: TypedID|string, branch: TypedID|string, callback?: ResultCb<string>): Promise<string>
     /**
@@ -595,8 +598,8 @@ export declare interface BranchSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryBranches(repository: TypedID|string, query?: Object, pagination?: Pagination, callback?: ResultCb<Rows<RepositoryObject>>): Promise<Rows<Branch>>
     /**
@@ -604,7 +607,7 @@ export declare interface BranchSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID (for example `"master"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readBranch(repository: TypedID|string, branch: TypedID|string, callback?: ResultCb<Branch>): Promise<Branch>
     /**
@@ -613,8 +616,8 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the existing branch to branch from, or its ID
      * @param changesetId the changeset to branch from, usually the parent branch's `tip`
-     * @param obj optional; properties for the new branch, such as `title`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param obj properties for the new branch, such as `title`
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the new branch
      */
     createBranch(repository: TypedID|string, branch: TypedID|string, changesetId?: string, obj?: Object, callback?: ResultCb<Branch>): Promise<Branch>
@@ -622,8 +625,8 @@ export declare interface BranchSession extends Session {
      * Lists the branches in a repository.
      *
      * @param repository the repository, or its ID
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listBranches(repository: TypedID|string, pagination?: Pagination, callback?: ResultCb<Rows<Branch>>): Promise<Rows<Branch>>
     /**
@@ -631,7 +634,7 @@ export declare interface BranchSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteBranch(repository: TypedID|string, branch: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -640,7 +643,7 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param obj the branch's new properties
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateBranch(repository: TypedID|string, branch: TypedID|string, obj: Object, callback?: ResultCb<Branch>): Promise<Branch>
     /**
@@ -650,7 +653,7 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param changeset the changeset to reset to, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     resetBranch(repository: TypedID|string, branch: TypedID|string, changeset: string|TypedID, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -659,7 +662,7 @@ export declare interface BranchSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
-     * @param config optional; `root` and `tip` changesets to limit the history to, `include_root`, and `view`
+     * @param config `root` and `tip` changesets to limit the history to, `include_root`, and `view`
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     startChangesetHistory(repository: TypedID|string, branch: TypedID|string, config?: ChangesetHistoryConfig): Promise<StartJobResult>
@@ -670,9 +673,9 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param sourceBranch the branch with the changes, or its ID
      * @param targetBranch the branch to compare against, or its ID
-     * @param pagination optional; `limit` defaults to returning every change
-     * @param opts optional; `view`, `filter`, `source`, `target` and `force`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `limit` defaults to returning every change
+     * @param opts `view`, `filter`, `source`, `target` and `force`
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     startBranchChanges(repository: TypedID|string, sourceBranch: TypedID|string, targetBranch: TypedID|string, pagination?: Pagination, opts?: BranchChangesOptions, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -681,7 +684,7 @@ export declare interface BranchSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     invalidateBranchChanges(repository: TypedID|string, branch: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -690,8 +693,8 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param sourceBranch the branch with the changes, or its ID
      * @param targetBranch the branch to compare against, or its ID
-     * @param view optional; `"editorial"` or `"editorial-pull"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param view `"editorial"` or `"editorial-pull"`
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns a readable stream of the file
      */
     exportBranchChanges(repository: TypedID|string, sourceBranch: TypedID|string, targetBranch: TypedID|string, view?: BranchChangesView, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
@@ -701,8 +704,8 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param sourceBranch the branch to merge from, or its ID
      * @param targetBranch the branch to merge into, or its ID
-     * @param options optional; sent to the server as the merge configuration
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param options sent to the server as the merge configuration
+     * @param callback called with (err, result) instead of using the returned promise
      */
     mergeBranch(repository: TypedID|string, sourceBranch: TypedID|string, targetBranch: TypedID|string, options?: Object, callback?: ResultCb<Object>): Promise<Object>
     /**
@@ -711,8 +714,8 @@ export declare interface BranchSession extends Session {
      * @param repository the repository, or its ID
      * @param sourceBranch the branch to merge from, or its ID
      * @param targetBranch the branch to merge into, or its ID
-     * @param dryRun optional; if true, reports what the merge would do without changing anything (default false)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param dryRun if true, reports what the merge would do without changing anything (default false)
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     startMergeBranch(repository: TypedID|string, sourceBranch: TypedID|string, targetBranch: TypedID|string, dryRun?: boolean, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -722,8 +725,8 @@ export declare interface DomainSession extends Session {
     /**
      * Creates a domain, which holds users and groups.
      *
-     * @param obj optional; properties for the new domain
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param obj properties for the new domain
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the new domain
      */
     createDomain(obj?: Object, callback?: ResultCb<Domain>): Promise<Domain>
@@ -731,15 +734,15 @@ export declare interface DomainSession extends Session {
      * Queries for domains.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryDomains(query?: Object, pagination?: Pagination, callback?: ResultCb<Rows<Domain>>): Promise<Rows<Domain>>
     /**
      * Reads a domain. Resolves with `null` if it doesn't exist.
      *
      * @param domainId the domain ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readDomain(domainId: string, callback?: ResultCb<Domain>): Promise<Domain>
 }
@@ -751,9 +754,9 @@ export declare interface GraphQLSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param query the GraphQL query
-     * @param operationName optional; which operation in `query` to run
-     * @param variables optional; values for the query's variables
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param operationName which operation in `query` to run
+     * @param variables values for the query's variables
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the GraphQL result, with `data` and any `errors`
      */
     graphqlQuery(repository: TypedID|string, branch: TypedID|string, query: string, operationName?: string, variables?: Object, callback?: ResultCb<GraphQLResult>): Promise<GraphQLResult>
@@ -762,7 +765,7 @@ export declare interface GraphQLSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the schema, in GraphQL schema language
      */
     graphqlSchema(repository: TypedID|string, branch: TypedID|string, callback?: ResultCb<string>): Promise<string>
@@ -777,7 +780,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     buildNodeBranchReference(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<string>): Promise<string>
     /**
@@ -786,7 +789,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param changeset the changeset, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     buildNodeChangesetReference(repository: TypedID|string, changeset: TypedID|string, node: TypedID|string, callback?: ResultCb<string>): Promise<string>
     /**
@@ -795,8 +798,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param nodeId the node ID. With `path`, the node that the path starts from (for example `"root"`).
-     * @param path optional; a path to the node, relative to `nodeId`, for example `"/folder1/article1"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param path a path to the node, relative to `nodeId`, for example `"/folder1/article1"`
+     * @param callback called with (err, result) instead of using the returned promise
      *
      * @example
      * const article = await session.readNode(repository, "master", "root", "/articles/hello-world");
@@ -809,8 +812,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit`, `sort`, and `fields` to return only some properties (for example `{ "title": 1 }`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit`, `sort`, and `fields` to return only some properties (for example `{ "title": 1 }`)
+     * @param callback called with (err, result) instead of using the returned promise
      *
      * @example
      * const result = await session.queryNodes(repository, "master", { "_type": "custom:article" }, { "limit": 10, "sort": { "title": 1 } });
@@ -822,8 +825,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `sort` decides which match is first
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `sort` decides which match is first
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryOneNode<T = Node>(repository: TypedID|string, branch: TypedID|string, query: Object, pagination?: Pagination, callback?: ResultCb<T & Node | null>): Promise<T & Node | null>
     /**
@@ -832,8 +835,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param search the text to search for, or a search object (a string `s` is sent as `{ "search": s }`)
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     searchNodes<T = Node>(repository: TypedID|string, branch: TypedID|string, search: Object|string, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
     /**
@@ -842,8 +845,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param config any of `query`, `search` and `traverse`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     findNodes<T = Node>(repository: TypedID|string, branch: TypedID|string, config: Object, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
     /**
@@ -851,9 +854,9 @@ export declare interface NodeSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
-     * @param obj optional; the node's properties, including `_type` (defaults to `n:node`)
-     * @param options optional; where to put the node: `parentFolderPath` (or `parentPath`) to create it in a folder, plus `rootNodeId`, `filePath` (or `filepath`), `fileName` (or `filename`) and `associationTypeString`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param obj the node's properties, including `_type` (defaults to `n:node`)
+     * @param options where to put the node: `parentFolderPath` (or `parentPath`) to create it in a folder, plus `rootNodeId`, `filePath` (or `filepath`), `fileName` (or `filename`) and `associationTypeString`
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the new node's `_doc`
      *
      * @example
@@ -866,7 +869,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param nodes the nodes, or their IDs
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteNodes(repository: TypedID|string, branch: TypedID|string, nodes: string|Array<string>|Array<TypedID>, callback?: ResultCb<void>): Promise<void>
     /**
@@ -875,7 +878,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param nodes the nodes, each including its `_doc`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateNodes(repository: TypedID|string, branch: TypedID|string, nodes: Array<TypedID>, callback?: ResultCb<void>): Promise<void>
     /**
@@ -884,7 +887,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param nodes the properties for each new node
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     createNodes(repository: TypedID|string, branch: TypedID|string, nodes: Array<Object>, callback?: ResultCb<void>): Promise<void>
 
@@ -896,9 +899,9 @@ export declare interface NodeSession extends Session {
      * @param node the node, or its ID
      * @param associationTypeQName the association type, for example `"a:child"`
      * @param associationDirection which associations to follow: `"OUTGOING"` or `"INCOMING"`
-     * @param query optional; filters the related nodes
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param query filters the related nodes
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryNodeRelatives<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, associationTypeQName: string, associationDirection: string, query?: Object, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
     /**
@@ -907,9 +910,9 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param query optional; filters the children
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param query filters the children
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryNodeChildren<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, query: Object, pagination?: Pagination, callback?: ResultCb<Rows<T>>): Promise<Rows<T & Node>>
     /**
@@ -918,10 +921,10 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param associationType optional; only list this type, for example `"a:child"`
-     * @param associationDirection optional; `"OUTGOING"` or `"INCOMING"`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param associationType only list this type, for example `"a:child"`
+     * @param associationDirection `"OUTGOING"` or `"INCOMING"`
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listNodeAssociations<T = Association>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, associationType?: string, associationDirection?: string, pagination?: Pagination, callback?: ResultCb<Rows<T & Association>>): Promise<Rows<T & Association>>
     /**
@@ -930,9 +933,9 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param associationType optional; only list this type
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param associationType only list this type
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listOutgoingAssociations<T = Association>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, associationType?: string, pagination?: Pagination, callback?: ResultCb<Rows<T & Association>>): Promise<Rows<T & Association>>
     /**
@@ -941,9 +944,9 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param associationType optional; only list this type
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param associationType only list this type
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listIncomingAssociations<T = Association>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, associationType?: string, pagination?: Pagination, callback?: ResultCb<Rows<T & Association>>): Promise<Rows<T> & Association>
     /**
@@ -953,9 +956,9 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the source node, or its ID
      * @param otherNode the target node, or its ID
-     * @param associationType optional; the association type, for example `"a:linked"`
-     * @param associationDirectionality optional; `"DIRECTED"` or `"UNDIRECTED"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param associationType the association type, for example `"a:linked"`
+     * @param associationDirectionality `"DIRECTED"` or `"UNDIRECTED"`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     associate<T = Association>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, otherNode: TypedID|string, associationType?: string, associationDirectionality?: string, callback?: ResultCb<T & Association>): Promise<T & Association>
     /**
@@ -965,9 +968,9 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the source node, or its ID
      * @param otherNode the target node, or its ID
-     * @param associationType optional; the association type
-     * @param associationDirectionality optional; `"DIRECTED"` or `"UNDIRECTED"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param associationType the association type
+     * @param associationDirectionality `"DIRECTED"` or `"UNDIRECTED"`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     unassociate(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, otherNode: TypedID|string, associationType?: string, associationDirectionality?: string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -977,7 +980,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the folder, or its ID
      * @param childNode the child, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     associateChild<T = Association>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, childNode: TypedID|string, callback?: ResultCb<T & Association>): Promise<T & Association>
     /**
@@ -987,7 +990,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the folder, or its ID
      * @param childNode the child, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     unassociateChild(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, childNode: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -996,7 +999,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteNode(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1005,7 +1008,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, including its `_doc`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateNode<T = Node>(repository: TypedID|string, branch: TypedID|string, node: T & TypedID, callback?: ResultCb<T & Node>): Promise<T & Node>
     /**
@@ -1015,7 +1018,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param patchArray the patch operations, for example `[{ "op": "replace", "path": "/title", "value": "New title" }]`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the updated node
      */
     patchNode<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, patchArray: Array<Object>, callback?: ResultCb<T & Node>): Promise<T & Node>
@@ -1026,8 +1029,8 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param featureId the feature's QName
-     * @param config optional; the feature's configuration
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param config the feature's configuration
+     * @param callback called with (err, result) instead of using the returned promise
      */
     addNodeFeature(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, featureId: string, config?: Object, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1037,7 +1040,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param featureId the feature's QName
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     removeNodeFeature(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, featureId: string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1046,7 +1049,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     refreshNode(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1056,7 +1059,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param newQName the new QName, for example `"custom:article1"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     changeNodeQName(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, newQName: string, callback?: ResultCb<Object>): Promise<Object>
     /**
@@ -1066,7 +1069,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param newTypeQName the new type's QName, for example `"custom:article"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     changeNodeTypeQName(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, newTypeQName: string, callback?: ResultCb<Object>): Promise<Object>
     /**
@@ -1075,8 +1078,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node to start from, or its ID (for example `"root"`)
-     * @param config optional; `depth` (default 1), `containers` to include only folders, `properties` and `object` to include node properties, `leafPath` and `basePath` to expand the tree along a path, and `query` and `search` to filter it
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param config `depth` (default 1), `containers` to include only folders, `properties` and `object` to include node properties, `leafPath` and `basePath` to expand the tree along a path, and `query` and `search` to filter it
+     * @param callback called with (err, result) instead of using the returned promise
      */
     nodeTree(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, config?: TreeConfig, callback?: ResultCb<TreeElement>): Promise<TreeElement>
     /**
@@ -1085,7 +1088,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the path
      */
     resolveNodePath(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<{path: string}>): Promise<string>
@@ -1095,7 +1098,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the paths, keyed by root node ID
      */
     resolveNodePaths(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<{[id: string]: string}>): Promise<{[id: string]: string}>
@@ -1105,9 +1108,9 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param sourceNodeIds the IDs of the nodes to move
-     * @param targetNodeId optional; the folder to move them to (defaults to `"root"`)
-     * @param targetPath optional; a path below `targetNodeId` to move them to
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param targetNodeId the folder to move them to (defaults to `"root"`)
+     * @param targetPath a path below `targetNodeId` to move them to
+     * @param callback called with (err, result) instead of using the returned promise
      */
     moveNodes(repository: TypedID|string, branch: TypedID|string, sourceNodeIds: Array<string>, targetNodeId?: string, targetPath?: string, callback?: ResultCb<Object>): Promise<void>
     /**
@@ -1117,7 +1120,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node to start from, or its ID
      * @param config which associations to follow and how far, for example `{ "associations": { "a:child": "OUTGOING" }, "depth": 2, "types": ["custom:article"] }`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     traverseNode(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, config: Object, callback?: ResultCb<TraversalResult>): Promise<TraversalResult>
     /**
@@ -1129,8 +1132,8 @@ export declare interface NodeSession extends Session {
      * @param attachmentId the attachment ID (defaults to `"default"`)
      * @param file the file contents, for example a `Buffer` or stream
      * @param mimeType the file's mimetype
-     * @param filename optional; the file name to store (defaults to the attachment ID)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param filename the file name to store (defaults to the attachment ID)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     uploadAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, file: File, mimeType: string, filename?: string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1140,7 +1143,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param attachmentId the attachment ID (defaults to `"default"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns a readable stream of the attachment
      */
     downloadAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
@@ -1150,7 +1153,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listAttachments(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<Rows<Attachment>>): Promise<Rows<Attachment>>
     /**
@@ -1159,8 +1162,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param attachmentId optional; the attachment ID (defaults to `"default"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param attachmentId the attachment ID (defaults to `"default"`)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId?: string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1186,9 +1189,9 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param node the node, or its ID
-     * @param options optional; `excludeSystem`, and `diff` to include what changed in each version
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param options `excludeSystem`, and `diff` to include what changed in each version
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listVersions<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, options?: NodeVersionOptions, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
     /**
@@ -1198,8 +1201,8 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param changesetId the changeset
-     * @param options optional; `excludeSystem` and `diff`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param options `excludeSystem` and `diff`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readVersion<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, changesetId: string, options?: NodeVersionOptions, callback?: ResultCb<T & Node>): Promise<T & Node>
     /**
@@ -1209,7 +1212,7 @@ export declare interface NodeSession extends Session {
      * @param branch the branch, or its ID
      * @param node the node, or its ID
      * @param changesetId the changeset to restore
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the restored node
      */
     restoreVersion<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, changesetId: string, callback?: ResultCb<T & Node>): Promise<T & Node>
@@ -1219,8 +1222,8 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param nodeIds the IDs of the nodes to publish
-     * @param options optional; sent as query parameters
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param options sent as query parameters
+     * @param callback called with (err, result) instead of using the returned promise
      */
     publishNodes(repository: TypedID|string, branch: TypedID|string, nodeIds: Array<string>, options?: Object, callback?: ResultCb<Object>): Promise<Object>
     /**
@@ -1229,7 +1232,7 @@ export declare interface NodeSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param nodeIds the IDs of the nodes to unpublish
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     unpublishNodes(repository: TypedID|string, branch: TypedID|string, nodeIds: Array<string>, callback?: ResultCb<Object>): Promise<Object>
     /**
@@ -1239,8 +1242,8 @@ export declare interface NodeSession extends Session {
      * @param sourceBranch the branch to copy from, or its ID
      * @param targetBranch the branch to copy into, or its ID
      * @param nodeIds the IDs of the nodes to copy
-     * @param config optional; which related nodes and associations to copy as well
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param config which related nodes and associations to copy as well
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     startCopyNodes(repository: TypedID|string, sourceBranch: TypedID|string, targetBranch: TypedID|string, nodeIds: Array<string>, config?: SyncNodesConfig, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1251,36 +1254,36 @@ export declare interface SidekickSession extends Session {
      * Reads a sidekick agent. Resolves with `null` if it doesn't exist.
      *
      * @param agent the agent, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readAgent<T = Agent>(agent: TypedID|string, callback?: ResultCb<T & Agent>): Promise<T & Agent>
     /**
      * Queries for sidekick agents.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryAgents<T = Agent>(query: Object, pagination?: Pagination, callback?: ResultCb<Rows<T & Agent>>): Promise<Rows<T & Agent>>
     /**
      * Creates a sidekick agent.
      *
-     * @param obj optional; properties for the new agent
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param obj properties for the new agent
+     * @param callback called with (err, result) instead of using the returned promise
      */
     createAgent(obj?: Object, callback?: ResultCb<Agent>): Promise<Agent>
     /**
      * Deletes a sidekick agent.
      *
      * @param agent the agent, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteAgent(agent: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
      * Updates a sidekick agent, replacing its properties with those of `agent`.
      *
      * @param agent the agent, including its `_doc`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateAgent(agent: Agent, callback?: ResultCb<void>): Promise<void>
 
@@ -1288,7 +1291,7 @@ export declare interface SidekickSession extends Session {
      * Opens a conversation session with a sidekick agent.
      *
      * @param obj the session's settings
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the new session. Pass it to `startAgentSessionRequest()`.
      */
     openAgentSession(obj: object, callback?: ResultCb<AgentSession>): Promise<AgentSession>
@@ -1297,7 +1300,7 @@ export declare interface SidekickSession extends Session {
      *
      * @param agent the agent session, or its ID
      * @param obj the request
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     startAgentSessionRequest(agent: AgentSession, obj: string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1305,7 +1308,7 @@ export declare interface SidekickSession extends Session {
      *
      * @param agent the agent session, or its ID
      * @param agentMessageId the message ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readAgentSessionMessage(agent: AgentSession, agentMessageId: string, callback?: ResultCb<AgentMessage>): Promise<AgentMessage>
 }
@@ -1316,7 +1319,7 @@ export declare interface PrincipalSession extends Session {
      *
      * @param domain the domain, or its ID
      * @param principalId the principal's ID or name
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readPrincipal(domain: TypedID|string, principalId: string, callback?: ResultCb<Principal>): Promise<Principal>
     /**
@@ -1324,8 +1327,8 @@ export declare interface PrincipalSession extends Session {
      *
      * @param domain the domain, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryPrincipals(domain: TypedID|string, query: Object, pagination?: Pagination, callback?: ResultCb<Rows<Principal>>): Promise<Rows<Principal>>
     /**
@@ -1333,7 +1336,7 @@ export declare interface PrincipalSession extends Session {
      *
      * @param domain the domain, or its ID
      * @param obj properties for the principal, including `name` and `type` (`"USER"` or `"GROUP"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     createPrincipal(domain: TypedID|string, obj: Object, callback?: ResultCb<Principal>): Promise<Principal>
     /**
@@ -1341,7 +1344,7 @@ export declare interface PrincipalSession extends Session {
      *
      * @param domain the domain, or its ID
      * @param principal the principal, including its `_doc`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updatePrincipal(domain: TypedID|string, principal: Principal, callback?: ResultCb<void>): Promise<void>
 }
@@ -1351,43 +1354,43 @@ export declare interface ProjectSession extends Session {
      * Builds a reference to a project, in the form `project://<platformId>/<projectId>`.
      *
      * @param project the project, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     buildProjectReference(project: TypedID|string, callback?: ResultCb<string>): Promise<string>
     /**
      * Reads a project. Resolves with `null` if it doesn't exist.
      *
      * @param project the project, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readProject(project: TypedID|string, callback?: ResultCb<PlatformObject>): Promise<PlatformObject>
     /**
      * Deletes a project.
      *
      * @param project the project, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteProject(project: TypedID|string, callback?: ResultCb<void>): Promise<void>
     /**
      * Updates a project, replacing its properties with those of `project`.
      *
      * @param project the project, including its `_doc`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateProject(project: TypedID, callback?: ResultCb<void>): Promise<void>
     /**
      * Queries for projects.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryProjects(query: Object, pagination?: Pagination, callback?: ResultCb<Rows<PlatformObject>>): Promise<Rows<PlatformObject>>
     /**
      * Starts a job that creates a project.
      *
      * @param obj properties for the new project, such as `title`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result. When it finishes, the new project's ID is in the job's `_result["created-project-id"]`.
      *
      * @example
@@ -1399,8 +1402,8 @@ export declare interface ProjectSession extends Session {
     /**
      * Lists the types of project that can be created.
      *
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listProjectTypes(pagination?: Pagination, callback?: ResultCb<Rows<TypedID>>): Promise<Rows<TypedID>>
 }
@@ -1410,7 +1413,7 @@ export declare interface StackSession extends Session {
      * Reads a stack: the set of data stores (repository, domain, application and so on) that belong to a project. Resolves with `null` if it doesn't exist.
      *
      * @param stack the stack, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readStack(stack: TypedID|string, callback?: ResultCb<PlatformObject>): Promise<PlatformObject>
     /**
@@ -1418,14 +1421,14 @@ export declare interface StackSession extends Session {
      *
      * @param stack the stack, or its ID
      * @param key the data store's key in the stack, for example `"content"` for the project's repository
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readDataStore(stack: TypedID|string, key: string, callback?: ResultCb<DataStore>): Promise<DataStore>
     /**
      * Lists a stack's data stores.
      *
      * @param stack the stack, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listDataStores(stack: TypedID|string, callback?: ResultCb<Rows<TypedID>>): Promise<Rows<TypedID>>
     /**
@@ -1433,8 +1436,8 @@ export declare interface StackSession extends Session {
      *
      * @param stack the stack, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryDataStores(stack: TypedID|string, query: Object, pagination?: Pagination, callback?: ResultCb<Rows<TypedID>>): Promise<Rows<TypedID>>
     /**
@@ -1442,7 +1445,7 @@ export declare interface StackSession extends Session {
      *
      * @param dataStore the data store, or its ID
      * @param dataStoreType the data store's type, for example `"repository"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     findDataStoreStack(dataStore: string|DataStore, dataStoreType: string, callback?: ResultCb<PlatformObject>): Promise<PlatformObject>
     /**
@@ -1452,7 +1455,7 @@ export declare interface StackSession extends Session {
      * @param dataStore the data store, or its ID
      * @param type the data store's type, for example `"repository"`
      * @param key the key to give it in the stack
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     assignDataStore(stack: TypedID|string, dataStore: string|DataStore, type: string, key: string, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1460,7 +1463,7 @@ export declare interface StackSession extends Session {
      *
      * @param stack the stack, or its ID
      * @param key the data store's key in the stack
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     unassignDataStore(stack: TypedID|string, key: string, callback?: ResultCb<void>): Promise<void>
 }
@@ -1470,30 +1473,30 @@ export declare interface WorkflowSession extends Session {
      * Reads a workflow instance. Resolves with `null` if it doesn't exist.
      *
      * @param workflowId the workflow ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readWorkflow(workflowId: string, callback?: ResultCb<TypedID>): Promise<TypedID>
     /**
      * Deletes a workflow instance.
      *
      * @param workflowId the workflow ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteWorkflow(workflowId: string, callback?: ResultCb<TypedID>): Promise<TypedID>
     /**
      * Queries for workflow instances.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryWorkflows(query: Object, pagination?: Pagination, callback?: ResultCb<Rows<TypedID>>): Promise<Rows<TypedID>>
     /**
      * Queries for workflow tasks.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryWorkflowTasks(query: Object, pagination?: Pagination, callback?: ResultCb<Rows<TypedID>>): Promise<Rows<TypedID>>
 }
@@ -1504,7 +1507,7 @@ export declare interface ChangesetSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param changeset the changeset, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readChangeset(repository: string|TypedID, changeset: string|TypedID, callback?: ResultCb<Changeset>): Promise<Changeset>
     /**
@@ -1512,16 +1515,16 @@ export declare interface ChangesetSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryChangesets(repository: string|TypedID, query: Object, pagination?: Pagination, callback?: ResultCb<Rows<Changeset>>): Promise<Rows<Changeset>>
     /**
      * Lists the changesets in a repository.
      *
      * @param repository the repository, or its ID
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listChangesets(repository: string|TypedID, pagination?: Pagination, callback?: ResultCb<Rows<Changeset>>): Promise<Rows<Changeset>>
     /**
@@ -1529,8 +1532,8 @@ export declare interface ChangesetSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param changeset the changeset, or its ID
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listChangesetNodes<T = Node>(repository: string|TypedID, changeset: string|TypedID, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
 }
@@ -1540,31 +1543,31 @@ export declare interface JobSession extends Session {
      * Reads a job. Resolves with `null` if it doesn't exist.
      *
      * @param jobId the job, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readJob(jobId: string|TypedID, callback?: ResultCb<Job>): Promise<Job>
     /**
      * Queries for jobs.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryJobs(query: Object, pagination?: Pagination, callback?: ResultCb<Rows<Job>>): Promise<Rows<Job>>
     /**
      * Stops a running job.
      *
      * @param jobId the job, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     killJob(jobId: string|TypedID, callback?: ResultCb<Job>): Promise<Job>
     /**
      * Downloads a file that a job produced, such as an export. Resolves with `null` if it doesn't exist.
      *
      * @param jobId the job, or its ID
-     * @param attachmentId optional; the attachment ID (defaults to `"default"`)
-     * @param opts optional; `filename`, and `a` to download it as an attachment
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param attachmentId the attachment ID (defaults to `"default"`)
+     * @param opts `filename`, and `a` to download it as an attachment
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns a readable stream of the file
      */
     downloadJobAttachment(jobId: string|TypedID, attachmentId?: string, opts?: DownloadJobOptions, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
@@ -1573,7 +1576,7 @@ export declare interface JobSession extends Session {
      * Fails if the job ends in the `ERROR` state.
      *
      * @param job the job, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the finished job
      *
      * @example
@@ -1586,7 +1589,7 @@ export declare interface JobSession extends Session {
      * Fails if the job ends in the `ERROR` state.
      *
      * @param job the job, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the finished job
      */
     pollForJobCompletion(job: string|TypedID, callback?: ResultCb<Job>): Promise<Job>
@@ -1594,7 +1597,7 @@ export declare interface JobSession extends Session {
      * Reads a job's current state from the job's poll endpoint.
      *
      * @param jobId the job, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     pollJob(jobId: string|TypedID, callback?: ResultCb<Job>): Promise<Job>
 }
@@ -1605,8 +1608,8 @@ export declare interface TransferSession extends Session {
      *
      * @param sourceRefs references to what to export, such as from `buildNodeBranchReference()` or `buildBranchReference()`
      * @param opts where to store the archive: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`), `title`, `description` and `published`
-     * @param configuration optional; what to include. Defaults to `tipChangesetOnly: true`.
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration what to include. Defaults to `tipChangesetOnly: true`.
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job. When it finishes, the archive is in the vault; download it with `downloadArchive()`.
      */
     exportArchive(sourceRefs: Array<string>|string, opts: TransferExportOpts, configuration: TransferExportConfiguration, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1617,8 +1620,8 @@ export declare interface TransferSession extends Session {
      * @param branch the branch, or its ID
      * @param nodes the nodes, or their IDs
      * @param opts where to store the archive: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`), `title`, `description` and `published`
-     * @param configuration optional; what to include
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration what to include
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job. When it finishes, the archive is in the vault; download it with `downloadArchive()`.
      */
     exportNodes(repository: TypedID|string, branch: TypedID|string, nodes: Array<string|TypedID>|string|TypedID, opts: TransferExportOpts, configuration: TransferExportConfiguration, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1627,8 +1630,8 @@ export declare interface TransferSession extends Session {
      *
      * @param project the project, or its ID
      * @param opts where to store the archive: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`), `title`, `description` and `published`
-     * @param configuration optional; what to include
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration what to include
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job. When it finishes, the archive is in the vault; download it with `downloadArchive()`.
      */
     exportProject(project: string|TypedID, opts: TransferExportOpts, configuration: TransferExportConfiguration, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1637,8 +1640,8 @@ export declare interface TransferSession extends Session {
      *
      * @param targetRef a reference to where to import it, such as from `buildBranchReference()`
      * @param opts the archive to import: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`)
-     * @param configuration optional; how to import it, for example `strategy` and `dryRun`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration how to import it, for example `strategy` and `dryRun`
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     importArchive(targetRef: string, opts: TransferImportOpts, configuration: TransferImportConfiguration, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1648,8 +1651,8 @@ export declare interface TransferSession extends Session {
      * @param repository the repository, or its ID
      * @param branch the branch, or its ID
      * @param opts the archive to import: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`)
-     * @param configuration optional; how to import it
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration how to import it
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     importArchiveToBranch(repository: TypedID|string, branch: TypedID|string, opts: TransferImportOpts, configuration: TransferImportConfiguration, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1658,8 +1661,8 @@ export declare interface TransferSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param opts the archive to import: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`)
-     * @param configuration optional; how to import it
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration how to import it
+     * @param callback called with (err, result) instead of using the returned promise
      *
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
@@ -1668,8 +1671,8 @@ export declare interface TransferSession extends Session {
      * Starts a job that imports an archive from a vault into the platform, for example to create a project.
      *
      * @param opts the archive to import: its `group`, `artifact` and `version`, plus optional `vault` (defaults to `"primary"`)
-     * @param configuration optional; how to import it
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param configuration how to import it
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     importArchiveToPlatform(opts: TransferImportOpts, configuration: TransferImportConfiguration, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1680,24 +1683,24 @@ export declare interface ArchiveSession extends Session {
      * Reads an archive's details. Resolves with `null` if it doesn't exist.
      *
      * @param archive the archive, or its ID
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readArchive(archive: string|TypedID, vault?: string|TypedID, callback?: ResultCb<Archive>): Promise<Archive>
     /**
      * Updates an archive's details, replacing them with those of `archive`.
      *
      * @param archive the archive, including its `_doc`
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateArchive(archive: Archive, vault?: string|TypedID, callback?: ResultCb<Archive>): Promise<TypedID>
     /**
      * Deletes an archive.
      *
      * @param archive the archive, or its ID
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteArchive(archive: string|TypedID, vault?: string|TypedID, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1706,17 +1709,17 @@ export declare interface ArchiveSession extends Session {
      * @param group the archive's group
      * @param artifact the archive's artifact
      * @param version the archive's version
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     lookupArchive(group: string, artifact: string, version: string, vault?: string|TypedID, callback?: ResultCb<Archive>): Promise<Archive>
     /**
      * Queries for archives in a vault.
      *
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryArchives(query: Object, pagination?: Pagination, vault?: string|TypedID, callback?: ResultCb<Rows<Archive>>): Promise<Rows<Archive>>
     
@@ -1729,8 +1732,8 @@ export declare interface ArchiveSession extends Session {
      * Downloads an archive. Resolves with `null` if it doesn't exist.
      *
      * @param archive the archive, or its ID
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns a readable stream of the ZIP file
      */
     downloadArchiveById(archive: string|TypedID, vault?: string|TypedID, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
@@ -1740,8 +1743,8 @@ export declare interface ArchiveSession extends Session {
      * @param group the archive's group
      * @param artifact the archive's artifact
      * @param version the archive's version
-     * @param vault optional; the vault, or its ID (defaults to `"primary"`)
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param vault the vault, or its ID (defaults to `"primary"`)
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns a readable stream of the ZIP file
      */
     downloadArchive(group: string, artifact: string, version: string, vault?: string|TypedID, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
@@ -1755,11 +1758,11 @@ export declare interface EditorialSession extends Session {
      * @param rootBranch the branch the flow's changes will be merged into, or its ID
      * @param operation the kind of flow, for example `"edit"`
      * @param flowKey which flow to start, for example `"default"`
-     * @param properties optional; properties for the flow, such as `title`
-     * @param workflowData optional; data for the workflow
-     * @param swimlanesObject optional; who is assigned to each swimlane
-     * @param nodeRefArray optional; references to the nodes the flow is about
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param properties properties for the flow, such as `title`
+     * @param workflowData data for the workflow
+     * @param swimlanesObject who is assigned to each swimlane
+     * @param nodeRefArray references to the nodes the flow is about
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the flow's `workflowId`, `branchId` and `workspaceId`
      */
     startEditorialFlow(repository: TypedID|string, rootBranch: TypedID|string, operation: string, flowKey: string, properties?: Object, workflowData?: Object, swimlanesObject?: Object, nodeRefArray?:Array<Object>, callback?: ResultCb<Object>): Promise<Object>
@@ -1767,7 +1770,7 @@ export declare interface EditorialSession extends Session {
      * Reads the current task of an editorial flow.
      *
      * @param workflowId the flow's workflow ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readCurrentTaskForEditorialFlow(workflowId: string, callback?: ResultCb<Object>): Promise<Object>
     /**
@@ -1775,7 +1778,7 @@ export declare interface EditorialSession extends Session {
      *
      * @param workflowId the flow's workflow ID
      * @param route the route to take, for example `"approve"`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     transitionEditorialFlow(workflowId: string, route: string, callback?: ResultCb<Object>): Promise<Object>
 }
@@ -1800,8 +1803,8 @@ export declare interface ReleaseSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param object properties for the new release, such as `title`
-     * @param sourceRelease optional; an existing release to copy, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param sourceRelease an existing release to copy, or its ID
+     * @param callback called with (err, result) instead of using the returned promise
      * @returns the started job, whose `_doc` is the job ID. Pass it to `waitForJobCompletion()` to wait for the result.
      */
     startCreateRelease(repository: string|TypedID, object: Object, sourceRelease?: string|TypedID, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
@@ -1810,7 +1813,7 @@ export declare interface ReleaseSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param releaseId the release ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readRelease(repository: string|TypedID, releaseId: string, callback?: ResultCb<RepositoryObject>): Promise<RepositoryObject>
     /**
@@ -1819,7 +1822,7 @@ export declare interface ReleaseSession extends Session {
      * @param repository the repository, or its ID
      * @param release the release, or its ID
      * @param obj the release's new properties
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     updateRelease(repository: string|TypedID, release: string|TypedID, obj: Object, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1827,7 +1830,7 @@ export declare interface ReleaseSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param release the release, or its ID
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     deleteRelease(repository: string|TypedID, release: string|TypedID, callback?: ResultCb<void>): Promise<void>
     /**
@@ -1835,16 +1838,16 @@ export declare interface ReleaseSession extends Session {
      *
      * @param repository the repository, or its ID
      * @param query a MongoDB-style query, for example `{ "_type": "custom:article" }`
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     queryReleases(repository: string|TypedID, query: Object, pagination?: Pagination, callback?: ResultCb<Rows<RepositoryObject>>): Promise<Rows<RepositoryObject>>
     /**
      * Lists the releases in a repository.
      *
      * @param repository the repository, or its ID
-     * @param pagination optional; `skip`, `limit` and `sort`
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param pagination `skip`, `limit` and `sort`
+     * @param callback called with (err, result) instead of using the returned promise
      */
     listReleases(repository: string|TypedID, pagination?: Pagination, callback?: ResultCb<Rows<RepositoryObject>>): Promise<Rows<RepositoryObject>>
 }
@@ -1853,31 +1856,31 @@ export declare interface PlatformSession extends Session {
     /**
      * Reads the platform.
      *
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readPlatform(callback?: ResultCb<TypedID>): Promise<TypedID>
     /**
      * Reads information about the authenticated user and their tenant.
      *
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     readAuthInfo(callback?: ResultCb<Object>): Promise<Object>
     /**
      * Gets information about the authenticated user and their tenant, like `readAuthInfo()`. The first call reads it from the server; later calls use the cached value.
      *
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     getAuthInfo(callback?: ResultCb<Object>): Promise<Object>
     /**
      * Gets the platform ID. The first call reads it from the server; later calls use the cached value.
      *
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     getPlatformId(callback?: ResultCb<string>): Promise<string>
     /**
      * Builds a reference to the platform, in the form `platform://<platformId>`.
      *
-     * @param callback optional; called with (err, result) instead of using the returned promise
+     * @param callback called with (err, result) instead of using the returned promise
      */
     buildPlatformReference(callback?: ResultCb<string>): Promise<string>
 }

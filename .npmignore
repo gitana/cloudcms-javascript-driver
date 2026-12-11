@@ -21,9 +21,14 @@ wip
 wip/*
 
 gitana.json
+_gitana*.json
 gitana-test.json
 cloudcms.json
 cloudcms-test.json
 
 .DS_Store
 package-lock.json
+
+docs
+typedoc.json
+tsconfig.typedoc.json

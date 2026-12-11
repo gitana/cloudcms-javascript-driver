@@ -28,6 +28,7 @@
     "chai": "^5.1.0",
     "mocha": "^10.4.0",
     "tsx": "^4.8.2",
+    "typedoc": "^0.28.20",
     "typescript": "^5.4.5"
   },
   "dependencies": {
@@ -42,7 +43,8 @@
   },
   "scripts": {
     "alltests": "mocha 'test/**/*.ts' --recursive --timeout 120000 --watch-extensions ts,js",
-    "test": "mocha 'test/**/*.ts' --verbose --debug --recursive --timeout 120000 --watch-extensions ts,js -- --grep "
+    "test": "mocha 'test/**/*.ts' --verbose --debug --recursive --timeout 120000 --watch-extensions ts,js -- --grep ",
+    "docs": "typedoc"
   },
   "types": "@types/index.d.ts"
 }

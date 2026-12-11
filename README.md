@@ -486,6 +486,19 @@ Please visit:
 https://gitana.io/documentation/gitana/4.0/developers/cookbooks/javascript2.html
 https://gitana.io/documentation/gitana/4.0/developers/drivers/javascript.html
 
+### API Reference
+
+Every method is documented in the TypeScript declarations (`@types/index.d.ts`), so your editor shows the
+documentation as you type, in both TypeScript and JavaScript projects.
+
+To build the API reference as HTML pages, using [TypeDoc](https://typedoc.org):
+
+```
+npm run docs
+```
+
+The pages are written to `docs/`. Open `docs/index.html` in a browser.
+
 ## Support
 
 For support, please visit https://gitana.io
