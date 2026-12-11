@@ -9,7 +9,7 @@ module.exports = function(Session)
             var jobId = this.acquireId(job);
             var callback = this.extractOptionalCallback(arguments);
 
-            return this.get("/jobs/" + jobId, callback);
+            return this.get("/jobs/" + jobId, {}, callback);
         }
 
         queryJobs(query, pagination)
@@ -31,7 +31,7 @@ module.exports = function(Session)
             var jobId = this.acquireId(job);
             var callback = this.extractOptionalCallback(arguments);
 
-            if (!attachmentId) {
+            if (!attachmentId || Helper.isFunction(attachmentId)) {
                 attachmentId = "default";
             }
 
@@ -43,7 +43,7 @@ module.exports = function(Session)
             var jobId = this.acquireId(job);
             var callback = this.extractOptionalCallback(arguments);
 
-            return this.get("/jobs/" + jobId + "/poll", callback);
+            return this.get("/jobs/" + jobId + "/poll", {}, callback);
         }
 
         async waitForJobCompletion(job)
@@ -72,7 +72,8 @@ module.exports = function(Session)
             }
             catch (err)
             {
-                if (callback) callback.call(self, err, job);
+                // with a callback, the error goes to the callback (rejecting as well would be unhandled)
+                if (callback) return callback.call(self, err, job);
                 throw err;
             }
 
@@ -108,7 +109,8 @@ module.exports = function(Session)
             }
             catch (err)
             {
-                if (callback) callback.call(self, err, job);
+                // with a callback, the error goes to the callback (rejecting as well would be unhandled)
+                if (callback) return callback.call(self, err, job);
                 throw err;
             }
 

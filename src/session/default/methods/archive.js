@@ -74,13 +74,16 @@ module.exports = function(Session)
             var formData = new FormData();
             formData.append("archive", file, {contentType: contentType, filename: filename});
 
-            var response = await this.multipartPost(uri, opts, formData, callback);
-            if (response.rows && response.rows.length > 0)
-            {
-                response = response.rows[0];
-            }
+            var promise = this.multipartPost(uri, opts, formData).then(function(response) {
+                if (response && response.rows && response.rows.length > 0)
+                {
+                    response = response.rows[0];
+                }
 
-            return response;
+                return response;
+            });
+
+            return this.handleCallback(promise, callback);
         }
 
         downloadArchiveById(archive, vault)

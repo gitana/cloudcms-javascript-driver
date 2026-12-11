@@ -12,7 +12,7 @@ module.exports = function(Session)
             var ref = `branch://${platformId}/${repositoryId}/${branchId}`;
             if (callback)
             {
-                callback(ref);
+                callback(null, ref);
             }
 
             return ref;

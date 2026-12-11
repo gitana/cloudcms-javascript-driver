@@ -11,7 +11,7 @@ module.exports = function(Session)
             var ref = `project://${platformId}/${projectId}`;
             if (callback)
             {
-                callback(ref);
+                callback(null, ref);
             }
 
             return ref;

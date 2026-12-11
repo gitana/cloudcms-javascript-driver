@@ -77,9 +77,8 @@ class DefaultSession
 
         this.populateDefaultQs = function(qs)
         {
-            if (!qs) {
-                qs = {};
-            }
+            // copy, so that the caller's object (often a pagination or options object) isn't modified
+            qs = (qs && !Helper.isFunction(qs)) ? Object.assign({}, qs) : {};
 
             for (var k in this.defaults.qs)
             {
@@ -127,9 +126,62 @@ class DefaultSession
             return null;
         };
 
+        /**
+         * Methods with optional trailing arguments may hand the callback through in the "qs" or "payload" slot
+         * (for example, when the caller leaves off pagination).  Recovers the callback from whichever slot it
+         * landed in, so that it is always called and never sent to the server.
+         */
+        var normalizeArgs = function(qs, payload, callback)
+        {
+            if (Helper.isFunction(payload))
+            {
+                callback = callback || payload;
+                payload = null;
+            }
+
+            if (Helper.isFunction(qs))
+            {
+                callback = callback || qs;
+                qs = null;
+            }
+
+            return { "qs": qs, "payload": payload, "callback": callback };
+        };
+
+        /**
+         * Hands the result of a promise to an optional (err, result) callback and returns the result.
+         *
+         * Used by async methods that post-process a response.  When a callback is given, errors are handed to it
+         * rather than rejected, so that callback-style callers don't get an unhandled promise rejection.
+         */
+        this.handleCallback = async function(promise, callback)
+        {
+            if (!callback) {
+                return promise;
+            }
+
+            var result = null;
+            try
+            {
+                result = await promise;
+            }
+            catch (err)
+            {
+                callback.call(this, err);
+                return;
+            }
+
+            callback.call(this, null, result);
+            return result;
+        };
+
         this.get = function(uri, qs, callback)
         {
             var self = this;
+
+            var args = normalizeArgs(qs, null, callback);
+            qs = args.qs;
+            callback = args.callback;
 
             qs = this.populateDefaultQs(qs);
 
@@ -142,6 +194,11 @@ class DefaultSession
         {
             var self = this;
 
+            var args = normalizeArgs(qs, payload, callback);
+            qs = args.qs;
+            payload = args.payload;
+            callback = args.callback;
+
             qs = this.populateDefaultQs(qs);
 
             var headers = this.generateHeaders();
@@ -152,6 +209,11 @@ class DefaultSession
         this.put = function(uri, qs, payload, callback)
         {
             var self = this;
+
+            var args = normalizeArgs(qs, payload, callback);
+            qs = args.qs;
+            payload = args.payload;
+            callback = args.callback;
 
             qs = this.populateDefaultQs(qs);
 
@@ -164,6 +226,10 @@ class DefaultSession
         {
             var self = this;
 
+            var args = normalizeArgs(qs, null, callback);
+            qs = args.qs;
+            callback = args.callback;
+
             qs = this.populateDefaultQs(qs);
 
             var headers = this.generateHeaders();
@@ -174,6 +240,11 @@ class DefaultSession
         this.patch = function(uri, qs, payload, callback)
         {
             var self = this;
+
+            var args = normalizeArgs(qs, payload, callback);
+            qs = args.qs;
+            payload = args.payload;
+            callback = args.callback;
 
             qs = this.populateDefaultQs(qs);
 
@@ -186,6 +257,10 @@ class DefaultSession
         {
             var self = this;
 
+            var args = normalizeArgs(qs, null, callback);
+            qs = args.qs;
+            callback = args.callback;
+
             var headers = this.generateHeaders();
 
             return this.engine.multipartPost(uri, qs, formData, headers, callback);
@@ -194,6 +269,10 @@ class DefaultSession
         this.download = function(uri, qs, callback)
         {
             var self = this;
+
+            var args = normalizeArgs(qs, null, callback);
+            qs = args.qs;
+            callback = args.callback;
 
             qs = this.populateDefaultQs(qs);
 

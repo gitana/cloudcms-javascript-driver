@@ -33,7 +33,7 @@ module.exports = function(Session)
             var vaultId = "primary";
             if (opts.vault)
             {
-                vaultId = this.acquireId(vault);
+                vaultId = this.acquireId(opts.vault);
             }
 
             var params = {
@@ -138,7 +138,7 @@ module.exports = function(Session)
         async importArchiveToPlatform(opts, configuration)
         {
             var callback = this.extractOptionalCallback(arguments);
-            var platformRef = await this.buildBranchReference(repository, branch);
+            var platformRef = await this.buildPlatformReference();
             return this.importArchive(platformRef, opts, configuration, callback);
         }
 

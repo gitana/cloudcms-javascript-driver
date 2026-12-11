@@ -16,7 +16,7 @@ module.exports = function(Session)
             var ref = `node://${platformId}/${repositoryId}/${branchId}/${nodeId}`;
             if (callback)
             {
-                callback(ref);
+                callback(null, ref);
             }
 
             return ref;
@@ -33,7 +33,7 @@ module.exports = function(Session)
             var ref = `node://${platformId}/${repositoryId}/${changesetId}/${nodeId}`;
             if (callback)
             {
-                callback(ref);
+                callback(null, ref);
             }
 
             return ref;
@@ -54,7 +54,7 @@ module.exports = function(Session)
             var callback = this.extractOptionalCallback(arguments);
 
             var qs = {};
-            if (path) {
+            if (path && !Helper.isFunction(path)) {
                 qs["path"] = path;
             }
 
@@ -76,12 +76,12 @@ module.exports = function(Session)
             var branchId = this.acquireId(branch);
             var callback = this.extractOptionalCallback(arguments);
 
-            if (pagination)
+            if (pagination && pagination.fields)
             {
-                if (pagination.fields) {
-                    query["_fields"] = pagination.fields;
-                    delete pagination.fields;
-                }
+                // copy, so that the caller's query and pagination aren't modified
+                query = Object.assign({}, query, { "_fields": pagination.fields });
+                pagination = Object.assign({}, pagination);
+                delete pagination.fields;
             }
 
             return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/query", pagination, query, callback);
@@ -89,13 +89,23 @@ module.exports = function(Session)
 
         async queryOneNode(repository, branch, query, pagination)
         {
-            const result = await this.queryNodes(repository, branch, query, {...pagination, limit: 1});
-            if (result.rows && result.rows.length > 0)
+            var callback = this.extractOptionalCallback(arguments);
+
+            if (Helper.isFunction(pagination))
             {
-                return result.rows[0];
+                pagination = null;
             }
 
-            return null;
+            var promise = this.queryNodes(repository, branch, query, {...pagination, limit: 1}).then(function(result) {
+                if (result.rows && result.rows.length > 0)
+                {
+                    return result.rows[0];
+                }
+
+                return null;
+            });
+
+            return this.handleCallback(promise, callback);
         }
 
         /**
@@ -427,7 +437,7 @@ module.exports = function(Session)
             var nodeId = this.acquireId(node);
             var callback = this.extractOptionalCallback(arguments);
 
-            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/features/" + featureId, {}, config, callback);
+            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/features/" + featureId, {}, (config && !Helper.isFunction(config)) ? config : {}, callback);
         }
 
         removeNodeFeature(repository, branch, node, featureId)
@@ -447,7 +457,7 @@ module.exports = function(Session)
             var nodeId = this.acquireId(node);
             var callback = this.extractOptionalCallback(arguments);
 
-            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/refresh", {}, callback);
+            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/refresh", {}, {}, callback);
         }
 
         changeNodeQName(repository, branch, node, newQName)
@@ -461,7 +471,7 @@ module.exports = function(Session)
                 "qname": newQName
             };
 
-            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/change_qname", params, callback);
+            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/change_qname", params, {}, callback);
         }
 
         changeNodeTypeQName(repository, branch, node, newTypeQName)
@@ -475,7 +485,7 @@ module.exports = function(Session)
                 "type": newTypeQName
             };
 
-            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/change_type", params, callback);
+            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/change_type", params, {}, callback);
         }
 
         /*
@@ -604,8 +614,11 @@ module.exports = function(Session)
 
             var qs = {};
 
-            var result = await this.get("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/path", qs, callback);
-            return result.path;
+            var promise = this.get("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/path", qs).then(function(result) {
+                return result.path;
+            });
+
+            return this.handleCallback(promise, callback);
         };
 
         /**
@@ -624,8 +637,11 @@ module.exports = function(Session)
             var nodeId = this.acquireId(node);
             var callback = this.extractOptionalCallback(arguments);
 
-            var result = await this.get("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/paths", {}, callback);
-            return result.paths;
+            var promise = this.get("/repositories/" + repositoryId + "/branches/" + branchId + "/nodes/" + nodeId + "/paths", {}).then(function(result) {
+                return result.paths;
+            });
+
+            return this.handleCallback(promise, callback);
         };
 
         /**
@@ -647,7 +663,7 @@ module.exports = function(Session)
             if (!targetNodeId) targetNodeId = "root"
 
             var payload = {};
-            if (targetPath)
+            if (targetPath && !Helper.isFunction(targetPath))
             {
                 payload.targetPath = targetPath;
             }
@@ -751,32 +767,46 @@ module.exports = function(Session)
         /**
          * Transforms an attachment, storing the result as another attachment on the same node.
          *
-         * The transformation config can look something like this:
+         * The server also keeps a backup copy of the source attachment on the node, as "_original_<attachmentId>".
          *
-         *  {
-         *      "width": <int>,
-         *      "height": <int>,
-         *      "crop": {
-         *          "x": <int>,
-         *          "y": <int>,
-         *          "width": <int>,
-         *          "height": <int>
-         *      },
-         *      "scale": {
-         *          "x": <float>,
-         *          "y": <float>
-         *      },
-         *      "rotate": <float>
-         *  }
+         * The trailing optional arguments may be left off, in which case the callback (if any) can be passed in
+         * their place.
          *
-         * @param repository
-         * @param branch
-         * @param node
-         * @param attachmentId the ID of the source attachment
-         * @param targetAttachmentId the attachment ID into which the transformed result should be stored
-         * @param targetMimeType the mimetype for the generated target attachment
-         * @param overwrite whether to overwrite the target attachment
-         * @param config the transformation config
+         * @example
+         * // await
+         * await session.transformAttachment(repository, branch, node, "original", "thumbnail", "image/png", true, {
+         *     "width": 110,
+         *     "height": 27
+         * });
+         *
+         * @example
+         * // callback, with overwrite and config left off
+         * session.transformAttachment(repository, branch, node, "original", "copy", "image/jpeg", function(err, result) {
+         *     // ...
+         * });
+         *
+         * @param {Object|String} repository the repository (or its ID)
+         * @param {Object|String} branch the branch (or its ID)
+         * @param {Object|String} node the node (or its ID)
+         * @param {String} [attachmentId="default"] the ID of the source attachment (pass null for the default)
+         * @param {String} targetAttachmentId the attachment ID into which the transformed result should be stored
+         * @param {String} targetMimeType the mimetype for the generated target attachment
+         * @param {Boolean} [overwrite=false] whether to overwrite the target attachment.  If false and the target already exists, the call fails.
+         * @param {Object} [config] the transformation config
+         * @param {Number} [config.width] width of the result, in pixels
+         * @param {Number} [config.height] height of the result, in pixels
+         * @param {Object} [config.crop] region to crop to, in pixels
+         * @param {Number} config.crop.x
+         * @param {Number} config.crop.y
+         * @param {Number} config.crop.width
+         * @param {Number} config.crop.height
+         * @param {Object} [config.scale] scale factors, where 1.0 leaves the size unchanged
+         * @param {Number} config.scale.x
+         * @param {Number} config.scale.y
+         * @param {Number} [config.rotate] angle to rotate by, in degrees
+         * @param {Function} [callback] called with (err, result)
+         *
+         * @returns {Promise<Object>} the server response
          */
         transformAttachment(repository, branch, node, attachmentId, targetAttachmentId, targetMimeType, overwrite, config) {
             var repositoryId = this.acquireId(repository);

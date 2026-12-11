@@ -75,7 +75,7 @@ module.exports = function(Session)
                 "key": key
             };
 
-            return this.post("/stacks/" + stackId + "/datastores/assign", params, callback);
+            return this.post("/stacks/" + stackId + "/datastores/assign", params, {}, callback);
         }
 
         unassignDataStore(stack, key)
@@ -87,7 +87,7 @@ module.exports = function(Session)
                 "key": key
             };
 
-            return this.post("/stacks/" + stackId + "/datastores/unassign", params, callback);
+            return this.post("/stacks/" + stackId + "/datastores/unassign", params, {}, callback);
         }
 
     }

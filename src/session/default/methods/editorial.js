@@ -46,7 +46,7 @@ module.exports = function(Session)
                 "route": route
             };
 
-            return this.post("/editorial/flows/" + workflowId + "/transition", query, callback);
+            return this.post("/editorial/flows/" + workflowId + "/transition", query, {}, callback);
         }
     }
 

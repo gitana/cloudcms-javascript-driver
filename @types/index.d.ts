@@ -105,19 +105,25 @@ export declare interface Attachment {
     objectId: string
 }
 
+/** Describes how to transform an attachment. */
 export declare interface AttachmentTransformConfig {
+    /** Width of the result, in pixels. */
     width?: number
+    /** Height of the result, in pixels. */
     height?: number
+    /** Region to crop to, in pixels. */
     crop?: {
         x: number
         y: number
         width: number
         height: number
     }
+    /** Scale factors, where 1.0 leaves the size unchanged. */
     scale?: {
         x: number
         y: number
     }
+    /** Angle to rotate by, in degrees. */
     rotate?: number
 }
 
@@ -510,19 +516,38 @@ export declare interface NodeSession extends Session {
     removeNodeFeature(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, featureId: string, callback?: ResultCb<void>): Promise<void>
     refreshNode(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<void>): Promise<void>
     changeNodeQName(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, newQName: string, callback?: ResultCb<Object>): Promise<Object>
+    changeNodeTypeQName(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, newTypeQName: string, callback?: ResultCb<Object>): Promise<Object>
     nodeTree(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, config?: TreeConfig, callback?: ResultCb<TreeElement>): Promise<TreeElement>
     resolveNodePath(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<{path: string}>): Promise<string>
     resolveNodePaths(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<{[id: string]: string}>): Promise<{[id: string]: string}>
-    moveNodes(repository: TypedID|string, branch: TypedID|string, sourceNodeIds: Array<string>, targetNodeId: string, options?: Object): Promise<void>
+    moveNodes(repository: TypedID|string, branch: TypedID|string, sourceNodeIds: Array<string>, targetNodeId?: string, targetPath?: string, callback?: ResultCb<Object>): Promise<void>
     traverseNode(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, config: Object, callback?: ResultCb<TraversalResult>): Promise<TraversalResult>
     uploadAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, file: File, mimeType: string, filename?: string, callback?: ResultCb<void>): Promise<void>
     downloadAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, callback?: ResultCb<NodeJS.ReadStream>): Promise<NodeJS.ReadStream>
     listAttachments(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, callback?: ResultCb<Rows<Attachment>>): Promise<Rows<Attachment>>
     deleteAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId?: string, callback?: ResultCb<void>): Promise<void>
+    /**
+     * Transforms an attachment, storing the result as another attachment on the same node.
+     *
+     * The server also keeps a backup copy of the source attachment on the node, as `_original_<attachmentId>`.
+     *
+     * @param repository the repository (or its ID)
+     * @param branch the branch (or its ID)
+     * @param node the node (or its ID)
+     * @param attachmentId the ID of the source attachment
+     * @param targetAttachmentId the attachment ID into which the transformed result should be stored
+     * @param targetMimeType the mimetype for the generated target attachment
+     * @param overwrite whether to overwrite the target attachment (default false). If false and the target already exists, the call fails.
+     * @param config the transformation config
+     * @param callback called with the error, if any, and the result
+     * @returns the server response
+     */
     transformAttachment(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, attachmentId: string, targetAttachmentId: string, targetMimeType: string, overwrite?: boolean, config?: AttachmentTransformConfig, callback?: ResultCb<Object>): Promise<Object>
     listVersions<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, options?: NodeVersionOptions, pagination?: Pagination, callback?: ResultCb<Rows<T & Node>>): Promise<Rows<T & Node>>
     readVersion<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, changesetId: string, options?: NodeVersionOptions, callback?: ResultCb<T & Node>): Promise<T & Node>
     restoreVersion<T = Node>(repository: TypedID|string, branch: TypedID|string, node: TypedID|string, changesetId: string, callback?: ResultCb<T & Node>): Promise<T & Node>
+    publishNodes(repository: TypedID|string, branch: TypedID|string, nodeIds: Array<string>, options?: Object, callback?: ResultCb<Object>): Promise<Object>
+    unpublishNodes(repository: TypedID|string, branch: TypedID|string, nodeIds: Array<string>, callback?: ResultCb<Object>): Promise<Object>
     startCopyNodes(repository: TypedID|string, sourceBranch: TypedID|string, targetBranch: TypedID|string, nodeIds: Array<string>, config?: SyncNodesConfig, callback?: ResultCb<StartJobResult>): Promise<StartJobResult>
 }
 
@@ -616,9 +641,9 @@ export declare interface ArchiveSession extends Session {
 }
 
 export declare interface EditorialSession extends Session {
-    startEditorialFlow(repository: TypedID|string, rootBranch: TypedID|string, operation: string, flowKey: string, properties?: Object, workflowData?: Object, swimlanesObject?: Object, nodeRefArray?:Array<Object>): Promise<Object>
-    readCurrentTaskForEditorialFlow(workflowId: string): Promise<Object>
-    transitionEditorialFlow(workflowId: string, route: string): Promise<Object>
+    startEditorialFlow(repository: TypedID|string, rootBranch: TypedID|string, operation: string, flowKey: string, properties?: Object, workflowData?: Object, swimlanesObject?: Object, nodeRefArray?:Array<Object>, callback?: ResultCb<Object>): Promise<Object>
+    readCurrentTaskForEditorialFlow(workflowId: string, callback?: ResultCb<Object>): Promise<Object>
+    transitionEditorialFlow(workflowId: string, route: string, callback?: ResultCb<Object>): Promise<Object>
 }
 
 

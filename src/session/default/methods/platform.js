@@ -24,7 +24,7 @@ module.exports = function(Session)
 
             if (callback)
             {
-                callback(this.authInfo);
+                callback(null, this.authInfo);
             }
 
             return this.authInfo;
@@ -37,7 +37,7 @@ module.exports = function(Session)
             var platformId = authInfo.tenant.platformId;
             if (callback)
             {
-                callback(platformId);
+                callback(null, platformId);
             }
 
             return platformId;
@@ -51,7 +51,7 @@ module.exports = function(Session)
 
             if (callback)
             {
-                callback(platformRef);
+                callback(null, platformRef);
             }
 
             return platformRef;
