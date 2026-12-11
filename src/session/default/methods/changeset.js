@@ -9,7 +9,7 @@ module.exports = function(Session)
          * Reads a changeset.
          *
          * @param repository
-         * @param changesetId
+         * @param changeset
          * @returns {*}
          */
         readChangeset(repository, changeset)

@@ -45,6 +45,7 @@ module.exports = function(Session)
          * @param repository
          * @param branch
          * @param nodeId
+         * @param path optional path to the node, relative to nodeId
          * @returns {*}
          */
         readNode(repository, branch, nodeId, path)
@@ -109,11 +110,11 @@ module.exports = function(Session)
         }
 
         /**
-         * Queries/Searches for nodes.
+         * Runs a full-text search for nodes.
          *
          * @param repository
          * @param branch
-         * @param query
+         * @param search the text to search for, or a search object
          * @param pagination
          * @returns {*}
          */
@@ -135,11 +136,11 @@ module.exports = function(Session)
         }
         
         /**
-         * Queries/Searches for nodes.
+         * Finds nodes using any combination of a query, a full-text search and a traversal.
          *
          * @param repository
          * @param branch
-         * @param query
+         * @param config any of "query", "search" and "traverse"
          * @param pagination
          * @returns {*}
          */
@@ -192,7 +193,7 @@ module.exports = function(Session)
                     qs["fileName"] = options["filename"]
                 }
                 if (options["filepath"]) {
-                    qs["fileName"] = options["filepath"]
+                    qs["filePath"] = options["filepath"]
                 }
                 if (options["parentPath"]) {
                     qs["parentFolderPath"] = options["parentPath"]

@@ -22,7 +22,7 @@ module.exports = function(Session)
             var repositoryId = this.acquireId(repository);
             var callback = this.extractOptionalCallback(arguments);
 
-            return this.get(`/repositories/${repositoryId}/releases/${releaseId}`, {}, null, callback);
+            return this.get(`/repositories/${repositoryId}/releases/${releaseId}`, {}, callback);
         }
 
         updateRelease(repository, release, obj)

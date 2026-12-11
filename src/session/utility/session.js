@@ -119,14 +119,14 @@ class UtilitySession extends DefaultSession
         if(!this._branchesByTitle)
         {
             const branches = await this.branches();
-            this._branchesById = {};
+            this._branchesByTitle = {};
             for (let branch of branches)
             {
-                this._branchesById[branch.title] = branch;
+                this._branchesByTitle[branch.title] = branch;
             }
         }
 
-        return this._branchesById;
+        return this._branchesByTitle;
     }
 
     async master()

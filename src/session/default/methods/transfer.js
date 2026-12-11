@@ -142,6 +142,13 @@ module.exports = function(Session)
             return this.importArchive(platformRef, opts, configuration, callback);
         }
 
+        async importArchiveToRepository(repository, opts, configuration)
+        {
+            var callback = this.extractOptionalCallback(arguments);
+            var repositoryRef = await this.buildRepositoryReference(repository);
+            return this.importArchive(repositoryRef, opts, configuration, callback);
+        }
+
         async importArchiveToBranch(repository, branch, opts, configuration)
         {
             var callback = this.extractOptionalCallback(arguments);

@@ -56,9 +56,9 @@ module.exports = function(Session)
          * Create a branch.
          *
          * @param repository
-         * @param branch
-         * @param changesetId
-         * @param branchObject
+         * @param branch the existing branch to branch from
+         * @param changesetId the changeset to branch from
+         * @param obj properties for the new branch
          *
          * @returns {*}
          */
@@ -80,6 +80,7 @@ module.exports = function(Session)
          * List branches.
          *
          * @param repository
+         * @param pagination
          *
          * @returns {*}
          */
@@ -106,7 +107,7 @@ module.exports = function(Session)
          * Deletes a branch.
          *
          * @param repository
-         * @param obj
+         * @param branch
          * @returns {*}
          */
         deleteBranch(repository, branch)
@@ -122,6 +123,7 @@ module.exports = function(Session)
          * Updates a branch.
          *
          * @param repository
+         * @param branch
          * @param obj
          */
         updateBranch(repository, branch, obj)
@@ -134,7 +136,8 @@ module.exports = function(Session)
         }
 
         /**
-         * Resets a branch to a specified changeset, by creating a new changeset and appending it to the tip.
+         * Starts a job that resets a branch to an earlier changeset.  The branch head moves back to that changeset and
+         * the changesets after it are deleted.
          * @param {*} repository 
          * @param {*} branch 
          * @param {*} changeset 
@@ -151,7 +154,7 @@ module.exports = function(Session)
                 "id":  changesetId
             };
 
-            return this.post("/repositories/" + repositoryId + "/branches/reset/start" + branchId, params, null, callback);
+            return this.post("/repositories/" + repositoryId + "/branches/" + branchId + "/reset/start", params, null, callback);
         }
 
         startChangesetHistory(repository, branch, config)
@@ -172,15 +175,11 @@ module.exports = function(Session)
             var targetBranchId = this.acquireId(targetBranch);
             var callback = this.extractOptionalCallback(arguments);
 
-            if (!pagination) {
-                pagination = {};
-            }
-
-            if (!pagination.limit) {
-                pagination.limit = 9999999;
-            }
-
+            // copy, so that the caller's pagination isn't modified
             var params = Object.assign({}, pagination, opts);
+            if (!params.limit) {
+                params.limit = 9999999;
+            }
             params.id = sourceBranchId;
 
             return this.post(`/repositories/${repositoryId}/branches/${targetBranchId}/changes/start`, params, null, callback);

@@ -3,6 +3,24 @@ module.exports = function(Session)
     class RepositorySession extends Session
     {
         /**
+         * Builds a reference to a repository, in the form repository://<platformId>/<repositoryId>.
+         *
+         * @param repository
+         * @returns {Promise<string>}
+         */
+        async buildRepositoryReference(repository)
+        {
+            var repositoryId = this.acquireId(repository);
+            var callback = this.extractOptionalCallback(arguments);
+
+            var promise = this.getPlatformId().then(function(platformId) {
+                return `repository://${platformId}/${repositoryId}`;
+            });
+
+            return this.handleCallback(promise, callback);
+        }
+
+        /**
          * Create a repository.
          *
          * @param obj
