@@ -32,3 +32,4 @@ package-lock.json
 docs
 typedoc.json
 tsconfig.typedoc.json
+scripts

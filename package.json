@@ -44,7 +44,8 @@
   "scripts": {
     "alltests": "mocha 'test/**/*.ts' --recursive --timeout 120000 --watch-extensions ts,js",
     "test": "mocha 'test/**/*.ts' --verbose --debug --recursive --timeout 120000 --watch-extensions ts,js -- --grep ",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "docs:publish": "npm run docs && node scripts/publish-docs.mjs"
   },
   "types": "@types/index.d.ts"
 }

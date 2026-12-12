@@ -499,6 +499,22 @@ npm run docs
 
 The pages are written to `docs/`. Open `docs/index.html` in a browser.
 
+To build the API reference and publish it to the CDN, sign in with AWS SSO and run `docs:publish`:
+
+```
+export AWS_PROFILE=<your AWS SSO profile>
+aws sso login
+npm run docs:publish
+```
+
+This uploads it to `s3://code.cloudcms.com/cloudcms-javascript-driver/<version>/jsdoc/` and
+`s3://code.cloudcms.com/cloudcms-javascript-driver/latest/jsdoc/`. If your SSO session has expired, it stops
+without uploading anything. To see what would be uploaded without uploading, run
+`npm run docs:publish -- --dry-run`.
+
+After uploading, it invalidates those paths in the CloudFront distribution in front of `code.cloudcms.com`
+(`E1QJ0Z2YA8RCEN`). To publish elsewhere, set `CLOUDCMS_CDN_BUCKET` and `CLOUDCMS_CDN_DISTRIBUTION_ID`.
+
 ## Support
 
 For support, please visit https://gitana.io
